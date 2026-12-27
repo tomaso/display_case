@@ -1,7 +1,10 @@
 from typing import Union
 import binascii
-from fastapi import FastAPI, Path
-from pydantic import BaseModel
+import json
+import os
+from pathlib import Path
+from fastapi import FastAPI
+from pydantic import AnyHttpUrl, BaseModel, Field
 from PIL import Image
 from pprint import pprint
 from fastapi.middleware.cors import CORSMiddleware
@@ -9,19 +12,28 @@ from fastapi.staticfiles import StaticFiles
 import asyncio
 import aiohttp
 
+
+class Endpoints(BaseModel):
+    neopixel_url: AnyHttpUrl
+    dcc_host: str = Field(min_length=1)
+    dcc_port: int = Field(ge=1, le=65535)
+    origins: list[str]
+
+
+def load_endpoints():
+    path = os.environ.get("DISPLAY_CASE_CONFIG", Path(__file__).with_name("endpoints.json"))
+    with open(path, encoding="utf-8") as config:
+        return Endpoints(**json.load(config))
+
+
+endpoints = load_endpoints()
 app = FastAPI()
 
 app.mount("/client", StaticFiles(directory="client"), name="client")
 
-origins = [
-    "http://localhost:8001",
-    "http://rpi1.kouba.xyz:8001",
-    "http://rpi9.kouba.xyz:8001",
-]
-
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=origins,
+    allow_origins=endpoints.origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -58,11 +70,10 @@ async def update_neopixels():
     """Synchronize internal state of neopixels with
     the server running on my rpi pico w
     """
-    server_ip = "172.17.0.32"
-    server_port = 80
+    base_url = str(endpoints.neopixel_url).rstrip("/")
     idx = 0
     value = neopixels_data[0]
-    url = f"http://{server_ip}:{server_port}/{value}/{value}/{value}/{idx}"
+    url = f"{base_url}/{value}/{value}/{value}/{idx}"
     async with aiohttp.ClientSession() as session:
         while True:
             idx += 1
@@ -74,7 +85,7 @@ async def update_neopixels():
                     print(response)
                 if idx < NO_NEOPIXELS:
                     value = neopixels_data[idx]
-                    url = f"http://{server_ip}:{server_port}/{value}/{value}/{value}/{idx}"
+                    url = f"{base_url}/{value}/{value}/{value}/{idx}"
                 else:
                     break
 
@@ -116,8 +127,8 @@ async def send_dcc_cmd_close(cmd):
     on_con_lost = loop.create_future()
     transport, protocol = await loop.create_connection(
         lambda: EchoClientProtocol(f"{cmd}\n", on_con_lost),
-        "172.17.0.31",
-        2560,
+        endpoints.dcc_host,
+        endpoints.dcc_port,
     )
     transport.close()
     try:

@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { apiUrl } from './api';
 import { styled } from '@mui/material/styles';
 import Card from '@mui/material/Card';
 import CardHeader from '@mui/material/CardHeader';
@@ -39,9 +40,6 @@ export default function LocoCard(inputProps) {
   const [locoHeadlight, setLocoHeadlight] = React.useState(false);
   const [locoRunning, setLocoRunning] = React.useState(false);
   const [locoMuted, setLocoMuted] = React.useState(true);
-  //let host_endpoint = 'http://172.17.0.16:8001';
-  //let host_endpoint = 'http://127.0.0.1:8001';
-  let host_endpoint = 'http://rpi9.kouba.xyz:8001';
 
   function callLocoLightApi() {
     const requestOptions = {
@@ -49,7 +47,7 @@ export default function LocoCard(inputProps) {
       headers: { 'Content-Type': 'application/json' },
     };
     fetch(
-      host_endpoint + '/trains/light/' + inputProps.dcc_id + '/' + (!locoLight ? 255 : 0),
+      apiUrl('/trains/light/' + inputProps.dcc_id + '/' + (!locoLight ? 255 : 0)),
       requestOptions
     )
       .then(response => response.json())
@@ -61,7 +59,7 @@ export default function LocoCard(inputProps) {
       headers: { 'Content-Type': 'application/json' },
     };
     fetch(
-      host_endpoint + '/trains/dcc/' + inputProps.dcc_id + '/' + cmd_number + '/' + value,
+      apiUrl('/trains/dcc/' + inputProps.dcc_id + '/' + cmd_number + '/' + value),
       requestOptions
     )
       .then(response => response.json())

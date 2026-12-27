@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { apiUrl } from './api';
 import Radio from '@mui/material/Radio';
 
 export default function RadioButtons(inputProps) {
@@ -10,7 +11,7 @@ export default function RadioButtons(inputProps) {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ r: val, g: val, b: val })
         };
-        fetch('http://172.17.0.16:8001/neopixel/'+inputProps.item, requestOptions)
+        fetch(apiUrl('/neopixel/'+inputProps.item), requestOptions)
             .then(response => response.json())
     }
       

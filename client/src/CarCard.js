@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { apiUrl } from './api';
 import { styled } from '@mui/material/styles';
 import Card from '@mui/material/Card';
 import CardHeader from '@mui/material/CardHeader';
@@ -32,9 +33,6 @@ interface ExpandMoreProps extends IconButtonProps {
   export default function CarCard(inputProps) {
     const [expanded, setExpanded] = React.useState(false);
     const [carLight, setCarLight] = React.useState(false);
-    //let host_endpoint = 'http://172.17.0.16:8001';
-    //let host_endpoint = 'http://127.0.0.1:8001';
-    let host_endpoint = 'http://rpi9.kouba.xyz:8001';
 
     function callCarLightApi() {
         const requestOptions = {
@@ -42,7 +40,7 @@ interface ExpandMoreProps extends IconButtonProps {
             headers: { 'Content-Type': 'application/json' },
         };
         fetch(
-            host_endpoint+'/trains/light/'+inputProps.dcc_id+'/'+(!carLight ? 255 : 0),
+            apiUrl('/trains/light/'+inputProps.dcc_id+'/'+(!carLight ? 255 : 0)),
             requestOptions
         )
         .then(response => response.json())

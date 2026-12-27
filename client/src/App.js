@@ -7,6 +7,7 @@ import '@fontsource/roboto/700.css';
 import React, { useEffect } from 'react';
 import LocoCard from './LocoCard'
 import CarCard from './CarCard'
+import { apiUrl } from './api';
 
 import Button from '@mui/material/Button';
 import ButtonGroup from '@mui/material/ButtonGroup';
@@ -15,15 +16,13 @@ import LightbulbCircleIcon from '@mui/icons-material/LightbulbCircle';
 
 import './App.css';
 
-let host_endpoint = 'http://rpi9.kouba.xyz:8001';
-
 function PowerOn() {
     const requestOptions = {
         method: 'GET',
         headers: { 'Content-Type': 'application/json' },
     };
     fetch(
-        host_endpoint+'/trains/dcc/power/1',
+        apiUrl('/trains/dcc/power/1'),
         requestOptions
     )
     .then(response => response.json())
@@ -35,7 +34,7 @@ function SilenceBachmann623() {
         headers: { 'Content-Type': 'application/json' },
     };
     fetch(
-        host_endpoint+'/trains/dcc/5/8/1',
+        apiUrl('/trains/dcc/5/8/1'),
         requestOptions
     )
     .then(response => response.json())
@@ -47,7 +46,7 @@ function LightAllOn() {
         headers: { 'Content-Type': 'application/json' },
     };
     fetch(
-        host_endpoint+'/neopixel/all/255',
+        apiUrl('/neopixel/all/255'),
         requestOptions
     )
     .then(response => response.json())
@@ -58,7 +57,7 @@ function LightAllOff() {
         headers: { 'Content-Type': 'application/json' },
     };
     fetch(
-        host_endpoint+'/neopixel/all/0',
+        apiUrl('/neopixel/all/0'),
         requestOptions
     )
     .then(response => response.json())
